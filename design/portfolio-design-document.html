@@ -1,0 +1,629 @@
+<title>Krishna Singhal — Immersive 3D Portfolio Design Document</title>
+<style>
+  :root {
+    /* ---- palette (dark, committed neon "control room") ---- */
+    --bg:        #06070D;
+    --bg-2:      #090B14;
+    --surface:   #0E1120;
+    --surface-2: #131730;
+    --line:      rgba(150,160,200,0.12);
+    --line-2:    rgba(150,160,200,0.20);
+
+    --violet:  #8B5CF6;
+    --cyan:    #22D3EE;
+    --pink:    #F472B6;
+    --green:   #34D399;
+    --amber:   #FBBF24;
+
+    --ink:     #E7E9F5;
+    --muted:   #9AA0BC;
+    --faint:   #5C6180;
+
+    --grad: linear-gradient(100deg, var(--violet), var(--cyan));
+
+    /* type */
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Cascadia Code", "JetBrains Mono", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+
+    --maxw: 1180px;
+    --rail: 236px;
+  }
+
+  /* light-preference viewers get a legible "blueprint on paper" variant */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg:#EEF0F7; --bg-2:#E6E9F4; --surface:#FFFFFF; --surface-2:#F4F5FB;
+      --line:rgba(30,40,80,0.12); --line-2:rgba(30,40,80,0.22);
+      --violet:#7C3AED; --cyan:#0891B2; --pink:#DB2777; --green:#059669; --amber:#B45309;
+      --ink:#141726; --muted:#4B5170; --faint:#8990AE;
+      --grad: linear-gradient(100deg, #7C3AED, #0891B2);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#06070D; --bg-2:#090B14; --surface:#0E1120; --surface-2:#131730;
+    --line:rgba(150,160,200,0.12); --line-2:rgba(150,160,200,0.20);
+    --violet:#8B5CF6; --cyan:#22D3EE; --pink:#F472B6; --green:#34D399; --amber:#FBBF24;
+    --ink:#E7E9F5; --muted:#9AA0BC; --faint:#5C6180;
+    --grad:linear-gradient(100deg,#8B5CF6,#22D3EE);
+  }
+  :root[data-theme="light"] {
+    --bg:#EEF0F7; --bg-2:#E6E9F4; --surface:#FFFFFF; --surface-2:#F4F5FB;
+    --line:rgba(30,40,80,0.12); --line-2:rgba(30,40,80,0.22);
+    --violet:#7C3AED; --cyan:#0891B2; --pink:#DB2777; --green:#059669; --amber:#B45309;
+    --ink:#141726; --muted:#4B5170; --faint:#8990AE;
+    --grad:linear-gradient(100deg,#7C3AED,#0891B2);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 620px at 78% -8%, color-mix(in srgb, var(--violet) 20%, transparent), transparent 60%),
+      radial-gradient(900px 560px at 8% 4%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "kern" 1;
+  }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- layout with sticky index rail ---------- */
+  .shell { display: grid; grid-template-columns: var(--rail) 1fr; gap: 44px; max-width: var(--maxw); margin: 0 auto; padding: 0 24px 120px; }
+  @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } .rail { display:none; } }
+
+  .rail { position: sticky; top: 0; align-self: start; height: 100vh; padding-top: 40px; overflow-y: auto; }
+  .rail-brand { font-family: var(--mono); font-size: 12px; letter-spacing:.16em; text-transform: uppercase; color: var(--faint); margin-bottom: 22px; }
+  .rail a { display: flex; gap: 10px; align-items: baseline; text-decoration: none; color: var(--muted); font-size: 13.5px; padding: 6px 0; border-left: 2px solid transparent; padding-left: 12px; margin-left: -14px; transition: color .18s, border-color .18s; }
+  .rail a .n { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+  .rail a:hover { color: var(--ink); border-left-color: var(--violet); }
+
+  /* ---------- hero / cover ---------- */
+  header.cover { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .cover-inner { max-width: var(--maxw); margin: 0 auto; padding: 92px 24px 66px; }
+  .kicker { font-family: var(--mono); font-size: 12.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); display:inline-flex; gap:10px; align-items:center; }
+  .kicker::before { content:""; width: 26px; height: 1px; background: var(--cyan); display:inline-block; }
+  h1.title { font-size: clamp(2.6rem, 6vw, 4.7rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; margin: 20px 0 0; text-wrap: balance; }
+  h1.title .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { font-size: clamp(1.05rem, 1.7vw, 1.28rem); color: var(--muted); max-width: 62ch; margin: 22px 0 0; }
+  .meta-row { display:flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+  .chip { font-family: var(--mono); font-size: 12px; letter-spacing:.04em; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); padding: 7px 13px; border-radius: 100px; }
+  .chip b { color: var(--cyan); font-weight: 600; }
+
+  /* subtle animated grid in cover */
+  .grid-fx { position:absolute; inset:0; z-index:-1; opacity:.5;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 46px 46px; mask-image: radial-gradient(680px 420px at 80% 0%, #000 20%, transparent 72%); }
+
+  /* ---------- sections ---------- */
+  section { padding-top: 72px; scroll-margin-top: 24px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing:.18em; text-transform: uppercase; color: var(--violet); display:flex; align-items:center; gap:10px; }
+  .eyebrow .num { color: var(--faint); }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -0.02em; line-height: 1.12; margin: 12px 0 8px; font-weight: 800; text-wrap: balance; }
+  h3 { font-size: 1.16rem; letter-spacing: -0.01em; margin: 30px 0 8px; font-weight: 700; }
+  h4 { font-size: .95rem; margin: 20px 0 6px; font-weight: 700; color: var(--ink); }
+  p { color: var(--muted); max-width: 72ch; }
+  section > .wrapc p:first-of-type { margin-top: 10px; }
+  a.inline { color: var(--cyan); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--cyan) 40%, transparent); }
+  a.inline:hover { border-bottom-color: var(--cyan); }
+  strong { color: var(--ink); font-weight: 650; }
+
+  .divider { height:1px; background: linear-gradient(90deg, var(--line-2), transparent); margin: 8px 0 0; }
+
+  /* cards + grids */
+  .cards { display:grid; gap: 16px; margin-top: 22px; }
+  .c2 { grid-template-columns: repeat(2, 1fr); }
+  .c3 { grid-template-columns: repeat(3, 1fr); }
+  .c4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 760px){ .c2,.c3,.c4 { grid-template-columns: 1fr; } }
+
+  .card { background: linear-gradient(180deg, var(--surface), var(--bg-2)); border: 1px solid var(--line); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; }
+  .card::before { content:""; position:absolute; inset:0 0 auto 0; height:2px; background: var(--grad); opacity:.0; transition: opacity .2s; }
+  .card:hover::before { opacity:.9; }
+  .card .ic { font-size: 1.5rem; }
+  .card h4 { margin: 10px 0 4px; }
+  .card p { font-size: .92rem; margin: 0; }
+  .tag { font-family: var(--mono); font-size: 10.5px; letter-spacing:.06em; color: var(--muted); background: var(--surface-2); border:1px solid var(--line); padding: 3px 8px; border-radius: 6px; }
+  .tags { display:flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+  /* research finding rows */
+  .finding { display:grid; grid-template-columns: 30px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .finding .fn { font-family: var(--mono); font-size: 13px; color: var(--cyan); }
+  .finding p { margin: 6px 0 0; font-size: .95rem; }
+
+  /* palette swatches */
+  .swatches { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 12px; margin-top: 22px; }
+  .sw { border:1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .sw .chipc { height: 62px; }
+  .sw .info { padding: 10px 12px; }
+  .sw .nm { font-size: .82rem; font-weight: 650; }
+  .sw .hex { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+  /* type scale */
+  .type-row { display:flex; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .type-row .lab { font-family: var(--mono); font-size: 11px; color: var(--faint); min-width: 92px; }
+
+  /* journey / scene map */
+  .journey { position: relative; margin-top: 26px; padding-left: 26px; }
+  .journey::before { content:""; position:absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--violet), var(--cyan), transparent); }
+  .stop { position: relative; padding: 0 0 26px 20px; }
+  .stop::before { content:""; position:absolute; left: -26px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--cyan); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 14%, transparent); }
+  .stop .st-h { font-weight: 700; color: var(--ink); }
+  .stop .st-h .z { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-left: 8px; }
+  .stop p { font-size: .93rem; margin: 4px 0 0; }
+
+  /* code / spec blocks */
+  pre { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; margin: 16px 0 0; }
+  code { font-family: var(--mono); font-size: 12.6px; color: var(--ink); }
+  pre code { color: var(--muted); line-height: 1.7; }
+  .cm { color: var(--faint); }
+  .kw { color: var(--violet); }
+  .st { color: var(--green); }
+  .fn2 { color: var(--cyan); }
+
+  /* spec table */
+  .tbl-wrap { overflow-x: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 560px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 11px; letter-spacing:.08em; text-transform: uppercase; color: var(--faint); background: var(--surface); }
+  td { color: var(--muted); }
+  td:first-child { color: var(--ink); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+
+  /* roadmap phases */
+  .phase { border:1px solid var(--line); border-radius: 14px; padding: 18px 20px; background: var(--surface); margin-top: 14px; }
+  .phase .ph-top { display:flex; justify-content: space-between; align-items:center; gap: 12px; flex-wrap: wrap; }
+  .phase .ph-n { font-family: var(--mono); font-size: 12px; color: var(--cyan); letter-spacing:.1em; }
+  .phase .dur { font-family: var(--mono); font-size: 11px; color: var(--faint); border:1px solid var(--line); padding: 3px 9px; border-radius: 100px; }
+  .phase ul { margin: 12px 0 0; padding-left: 18px; }
+  .phase li { color: var(--muted); font-size: .92rem; margin: 4px 0; }
+  .phase li::marker { color: var(--violet); }
+
+  ul.clean { list-style: none; padding: 0; margin: 14px 0 0; }
+  ul.clean li { position: relative; padding-left: 24px; margin: 9px 0; color: var(--muted); font-size: .95rem; }
+  ul.clean li::before { content:"→"; position:absolute; left:0; color: var(--cyan); font-family: var(--mono); }
+
+  .callout { border-left: 3px solid var(--violet); background: linear-gradient(90deg, color-mix(in srgb, var(--violet) 10%, transparent), transparent); padding: 14px 18px; border-radius: 0 10px 10px 0; margin-top: 20px; }
+  .callout p { margin: 0; color: var(--ink); font-size: .95rem; }
+
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  @media (max-width: 760px){ .two { grid-template-columns: 1fr; } }
+
+  footer { border-top: 1px solid var(--line); margin-top: 40px; }
+  footer .wrap { padding: 40px 24px 80px; }
+  footer .src { font-size: .84rem; color: var(--faint); }
+  footer .src a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line-2); }
+  footer .src a:hover { color: var(--cyan); }
+
+  .badge-sig { display:inline-flex; align-items:center; gap:7px; font-size:.82rem; color: var(--green); font-family: var(--mono); }
+  .badge-sig .dot { width:8px; height:8px; border-radius:50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  @media (prefers-reduced-motion: no-preference){ .badge-sig .dot { animation: pulse 1.8s ease-in-out infinite; } }
+  @keyframes pulse { 50% { opacity: .35; } }
+</style>
+
+<header class="cover">
+  <div class="grid-fx"></div>
+  <div class="cover-inner">
+    <span class="kicker">Design Document · v1.0 · Jul 2026</span>
+    <h1 class="title">The Agent Core<br><span class="g">Immersive 3D Portfolio</span></h1>
+    <p class="lede">A complete design blueprint for <strong>Krishna Singhal</strong> — a scroll-driven, WebGL-native portfolio that puts a living neural "agent core" at its center and lets recruiters <em>fly through</em> the work instead of scrolling past it. Grounded in 2026 portfolio research, tuned for an Agentic-AI &amp; Cloud engineer.</p>
+    <div class="meta-row">
+      <span class="chip">Subject · <b>Krishna Singhal</b></span>
+      <span class="chip">Focus · <b>Agentic AI + Cloud</b></span>
+      <span class="chip">Direction · <b>Immersive 3D · Dark Neon</b></span>
+      <span class="chip">Stack · <b>React 19 · R3F · three.js</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- INDEX RAIL -->
+  <nav class="rail" aria-label="Contents">
+    <div class="rail-brand">Contents</div>
+    <a href="#read"><span class="n">00</span> How to read this</a>
+    <a href="#research"><span class="n">01</span> What makes a great portfolio</a>
+    <a href="#positioning"><span class="n">02</span> Positioning &amp; goals</a>
+    <a href="#concept"><span class="n">03</span> The big idea</a>
+    <a href="#journey"><span class="n">04</span> The journey / scene map</a>
+    <a href="#visual"><span class="n">05</span> Visual system</a>
+    <a href="#threed"><span class="n">06</span> 3D scene design</a>
+    <a href="#sections"><span class="n">07</span> Section-by-section spec</a>
+    <a href="#tech"><span class="n">08</span> Tech architecture</a>
+    <a href="#perf"><span class="n">09</span> Performance &amp; a11y</a>
+    <a href="#roadmap"><span class="n">10</span> Build roadmap</a>
+    <a href="#checklist"><span class="n">11</span> Content checklist</a>
+  </nav>
+
+  <main>
+    <!-- 00 -->
+    <section id="read">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">00</span> How to read this</div>
+        <h2>One document, three jobs</h2>
+        <p>This is the single source of truth for the redesign. It does three things: (1) distills what the research says separates a memorable portfolio from a forgettable one, (2) proposes one strong creative concept with a full visual + 3D system, and (3) hands you a phased build plan you can execute inside your existing <strong>React 19 + React Three Fiber</strong> project. Everything is written against your real content — your projects, your expertise pillars, your links — not placeholders.</p>
+        <div class="callout"><p><strong>North star:</strong> the 3D is never decoration. Every effect must answer a recruiter's question faster — "who are you, what can you build, how do I reach you" — or it gets cut.</p></div>
+      </div>
+    </section>
+
+    <!-- 01 RESEARCH -->
+    <section id="research">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">01</span> Research</div>
+        <h2>What makes a great portfolio in 2026</h2>
+        <p>Synthesized from current developer-portfolio and 3D-web writing (sources listed at the end). Hiring managers scan for three signals — <strong>evidence of real work</strong>, <strong>ability to communicate what you built and why</strong>, and <strong>technical judgment</strong>, not just syntax. The findings below are the rules this design is built to satisfy.</p>
+
+        <div class="finding"><span class="fn">01</span><div><strong>Show, don't tell — then get out of the way.</strong><p>The best portfolios showcase the work and let the interface disappear. Flourish serves the content; it never competes with it.</p></div></div>
+        <div class="finding"><span class="fn">02</span><div><strong>Lead with results, not tech lists.</strong><p>Users, cost savings, GitHub stars, measurable impact stand out far more than "technologies used." Your "cut event spend ~20%" and repo/cert counts should be loud.</p></div></div>
+        <div class="finding"><span class="fn">03</span><div><strong>Answer three questions fast.</strong><p>Who are you? What can you build? How do I reach you? A clear structure that resolves these in seconds beats a clever one that hides them.</p></div></div>
+        <div class="finding"><span class="fn">04</span><div><strong>Intentional 3D beats impressive 3D.</strong><p>The 2026 award-winners share intentionality, not polygon count. 3D is used to <em>communicate</em> something — here, that you build living, autonomous systems.</p></div></div>
+        <div class="finding"><span class="fn">05</span><div><strong>For ML/AI specifically: show the full pipeline &amp; specialization.</strong><p>Data → training → evaluation → deployment, end-to-end ownership, and a clear domain (agentic AI) are the primary hiring criteria. Link reproducible code.</p></div></div>
+        <div class="finding"><span class="fn">06</span><div><strong>Details signal seniority.</strong><p>Responsive behaviour, load performance, accessibility, clean URLs — these read as competence more than flashy animation. A 3D site that's slow or breaks on mobile backfires.</p></div></div>
+        <div class="finding"><span class="fn">07</span><div><strong>Personal brand &amp; a memorable centerpiece.</strong><p>A distinct visual identity and one signature moment make you recallable a week later. That's the job of the Agent Core.</p></div></div>
+      </div>
+    </section>
+
+    <!-- 02 POSITIONING -->
+    <section id="positioning">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">02</span> Positioning</div>
+        <h2>Who this is for, and its one job</h2>
+        <div class="two">
+          <div>
+            <h4>Primary audience</h4>
+            <ul class="clean">
+              <li>Recruiters &amp; hiring managers screening for SWE / AI internships &amp; new-grad roles</li>
+              <li>Engineering leads doing a 90-second technical gut-check</li>
+              <li>Peers &amp; the wider dev community (inbound via GitHub / LinkedIn)</li>
+            </ul>
+            <h4>The single job</h4>
+            <p>In under two minutes, convince a technical reviewer that Krishna builds <strong>autonomous, cloud-native AI systems</strong> that actually ship — and make contacting him effortless.</p>
+          </div>
+          <div>
+            <h4>Positioning statement</h4>
+            <div class="callout"><p>"I build intelligent, cloud-native systems — autonomous LLM agents that plan, use tools, and coordinate — and I deploy them to the cloud with Docker, Kubernetes &amp; CI/CD."</p></div>
+            <h4>Proof points to surface early</h4>
+            <div class="tags">
+              <span class="tag">B.Tech CSE @ LPU</span>
+              <span class="tag">10+ repositories</span>
+              <span class="tag">12+ certifications</span>
+              <span class="tag">Agentic AI · LangGraph · MCP</span>
+              <span class="tag">Cloud · Docker · K8s</span>
+              <span class="tag">Ex-CFO · cut spend ~20%</span>
+              <span class="tag">Open to internships</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 CONCEPT -->
+    <section id="concept">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">03</span> The big idea</div>
+        <h2>"The Agent Core" — your portfolio as a living system</h2>
+        <p>The concept treats the whole site as a single <strong>agentic system you navigate</strong>. At the center floats the <strong>Agent Core</strong>: a glowing, faceted icosahedron wrapped in a slowly-rotating neural lattice, pulsing along its connections like signals firing. It <em>is</em> you — the intelligence at the middle of the network. As the visitor scrolls, the camera flies <em>through</em> that network; nodes resolve into your expertise pillars, then drift outward into <strong>project constellations</strong> — each real project a cluster of orbiting nodes you can approach and open.</p>
+
+        <div class="callout"><p><strong>Why this concept, not a generic 3D scene:</strong> a floating-island or Minecraft-world says "I can do WebGL." A living agent network says the one specific thing you want remembered — <em>"this person builds autonomous, connected, multi-agent systems."</em> Form mirrors the subject.</p></div>
+
+        <div class="cards c3">
+          <div class="card"><div class="ic">◈</div><h4>The Core = identity</h4><p>The central object is the hero centerpiece and the thing people recall. It reacts to the cursor, breathes, and reforms between scenes.</p></div>
+          <div class="card"><div class="ic">⇢</div><h4>Scroll = a flight path</h4><p>Scrolling drives one continuous camera dolly through the network — not disconnected sections, but a single journey with waypoints.</p></div>
+          <div class="card"><div class="ic">✷</div><h4>Projects = constellations</h4><p>Each project is a node-cluster in space. Approach one and its details unfold as a floating glass panel anchored in 3D.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 JOURNEY -->
+    <section id="journey">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">04</span> The journey</div>
+        <h2>Scene map — one continuous flight</h2>
+        <p>Nine waypoints along a single scroll timeline. Each maps to a section of content and a distinct camera position + state of the Core. Depth (z-position) is the spine; content panels are HTML overlaid on the WebGL canvas and pinned to scroll.</p>
+
+        <div class="journey">
+          <div class="stop"><div class="st-h">Boot / Preloader <span class="z">z = 0</span></div><p>The Core assembles from scattered particles as assets load. Progress ring in mono type: <code>INITIALIZING AGENT CORE… 84%</code>. Doubles as a graceful loading state.</p></div>
+          <div class="stop"><div class="st-h">Hero — the Core <span class="z">z = -4</span></div><p>Name, one-line thesis, typewriter roles, primary CTAs, live "Open to internships" signal. Skills orbit the Core. Cursor parallax makes it feel alive.</p></div>
+          <div class="stop"><div class="st-h">Expertise pillars <span class="z">z = -14</span></div><p>Camera pulls back; three lattice sub-clusters ignite — Agentic AI, Cloud, Finance/Analytics — each with a proficiency meter and stack.</p></div>
+          <div class="stop"><div class="st-h">Projects constellation <span class="z">z = -26</span></div><p>The network expands into space; six project clusters drift in. Hover to highlight the constellation, click to open a 3D-anchored detail panel + "View Code".</p></div>
+          <div class="stop"><div class="st-h">Skills grid <span class="z">z = -36</span></div><p>Camera settles; nodes reorganize into a categorized skill matrix (languages, agentic, cloud, data, mobile).</p></div>
+          <div class="stop"><div class="st-h">Experience &amp; education <span class="z">z = -46</span></div><p>A timeline rail drawn in 3D depth: LPU, CFO leadership, milestones. Results-first phrasing (~20% cost cut).</p></div>
+          <div class="stop"><div class="st-h">Certifications <span class="z">z = -54</span></div><p>12+ certs as a gallery of glowing cards; the Core dims slightly so the credentials lead.</p></div>
+          <div class="stop"><div class="st-h">Résumé <span class="z">z = -60</span></div><p>Inline PDF preview + one-click download. Zero friction to the artifact recruiters actually want.</p></div>
+          <div class="stop"><div class="st-h">Contact — reconnect <span class="z">z = -66</span></div><p>The Core re-gathers to full brightness and "reaches out" — links to email, GitHub, LinkedIn. Journey closes where it began: the intelligence, ready to connect.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 VISUAL SYSTEM -->
+    <section id="visual">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">05</span> Visual system</div>
+        <h2>The identity kit</h2>
+        <p>Dark, committed, "control-room" neon — extending the palette your site already uses so the redesign feels like a maturation, not a reset. Boldness is spent in one place: the neon accents against near-black. Everything structural stays quiet.</p>
+
+        <h3>Color tokens</h3>
+        <div class="swatches">
+          <div class="sw"><div class="chipc" style="background:#06070D"></div><div class="info"><div class="nm">Void (base)</div><div class="hex">#06070D</div></div></div>
+          <div class="sw"><div class="chipc" style="background:#0E1120"></div><div class="info"><div class="nm">Surface</div><div class="hex">#0E1120</div></div></div>
+          <div class="sw"><div class="chipc" style="background:#8B5CF6"></div><div class="info"><div class="nm">Violet (primary)</div><div class="hex">#8B5CF6</div></div></div>
+          <div class="sw"><div class="chipc" style="background:#22D3EE"></div><div class="info"><div class="nm">Cyan (secondary)</div><div class="hex">#22D3EE</div></div></div>
+          <div class="sw"><div class="chipc" style="background:#F472B6"></div><div class="info"><div class="nm">Pink (highlight)</div><div class="hex">#F472B6</div></div></div>
+          <div class="sw"><div class="chipc" style="background:#34D399"></div><div class="info"><div class="nm">Signal (status)</div><div class="hex">#34D399</div></div></div>
+          <div class="sw"><div class="chipc" style="background:#E7E9F5"></div><div class="info"><div class="nm">Ink (text)</div><div class="hex">#E7E9F5</div></div></div>
+          <div class="sw"><div class="chipc" style="background:#9AA0BC"></div><div class="info"><div class="nm">Muted</div><div class="hex">#9AA0BC</div></div></div>
+        </div>
+        <div class="callout"><p><strong>Usage rules:</strong> violet→cyan gradient for the Core, hero headline emphasis, and active states only. Pink is a rare accent (one per screen max). Green is <em>semantic</em> (availability, success) — never decorative. Neutrals carry a slight blue bias so they read as chosen, not default grey.</p></div>
+
+        <h3>Typography</h3>
+        <p>A two-voice system: a heavy grotesque for display (confidence, scale) paired with a monospace for eyebrows, labels, data and code — the monospace does the "engineer / terminal" signalling without turning the whole page into a gimmick.</p>
+        <div>
+          <div class="type-row"><span class="lab">Display</span><span style="font-size:2rem;font-weight:800;letter-spacing:-.02em">Building Intelligent Systems</span></div>
+          <div class="type-row"><span class="lab">H2</span><span style="font-size:1.5rem;font-weight:800;letter-spacing:-.02em">Featured Projects</span></div>
+          <div class="type-row"><span class="lab">Body</span><span style="font-size:1rem;color:var(--muted)">Autonomous LLM agents that plan, use tools &amp; coordinate.</span></div>
+          <div class="type-row"><span class="lab">Mono label</span><span style="font-family:var(--mono);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)">FLAGSHIP EXPERTISE</span></div>
+          <div class="type-row"><span class="lab">Mono data</span><span style="font-family:var(--mono);font-size:.9rem;color:var(--muted)">proficiency = 0.92 · frameworks = 4+</span></div>
+        </div>
+        <p style="margin-top:16px">Recommended faces (self-host as woff2, don't hotlink): <strong>Space Grotesk</strong> or <strong>Clash Display</strong> for display, <strong>Inter</strong> or <strong>General Sans</strong> for body, <strong>JetBrains Mono</strong> or <strong>Space Mono</strong> for the mono voice. Keep body measure near 65–72 characters; give headings <code>text-wrap: balance</code>.</p>
+
+        <h3>Motion principles</h3>
+        <div class="cards c3">
+          <div class="card"><h4>Continuous, not busy</h4><p>One ambient motion (the Core breathing + drift) plus scroll-linked camera. Reveal content with restraint — stagger in, don't bounce.</p></div>
+          <div class="card"><h4>Physics-based easing</h4><p>Springs for cursor parallax and panel entry; linear only for constant orbital motion. 200–600ms for UI, seconds for ambient.</p></div>
+          <div class="card"><h4>Respect the user</h4><p><code>prefers-reduced-motion</code> freezes the Core to a static pose, disables camera-fly, and swaps to simple fades. Non-negotiable.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 3D DESIGN -->
+    <section id="threed">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">06</span> 3D scene design</div>
+        <h2>How the world is built</h2>
+
+        <h3>Scene graph</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Element</th><th>Geometry / tech</th><th>Behaviour</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>Agent Core</td><td>Icosahedron + distortion shader (MeshDistortMaterial), Fresnel rim</td><td>Breathes (vertex noise), reacts to cursor, reforms per scene</td><td>You — the intelligence</td></tr>
+              <tr><td>Neural lattice</td><td>Points + LineSegments, additive blending</td><td>Slow rotation; signal pulses travel edges</td><td>Connected, multi-agent thinking</td></tr>
+              <tr><td>Project constellations</td><td>Instanced node clusters (InstancedMesh)</td><td>Drift; highlight + bloom on hover; open panel on click</td><td>Real shipped work</td></tr>
+              <tr><td>Starfield</td><td>BufferGeometry points, 2–3k particles</td><td>Parallax with camera + cursor</td><td>Depth &amp; atmosphere</td></tr>
+              <tr><td>Glass panels</td><td>HTML via drei <code>&lt;Html&gt;</code> / DOM overlay</td><td>Pinned to scroll; readable content lives here</td><td>The actual information</td></tr>
+              <tr><td>Post-processing</td><td>Bloom (selective) + subtle vignette + film grain</td><td>Makes neon glow; keep threshold high to protect text</td><td>The "futuristic" finish</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Camera &amp; scroll rig</h3>
+        <p>One camera on a scroll-driven timeline. Use drei <code>ScrollControls</code> + <code>useScroll</code> (or GSAP ScrollTrigger) to map <code>scroll.offset</code> → camera position/lookAt along a defined path. Content DOM lives in <code>Scroll html</code> so text stays crisp and accessible while the canvas moves behind it.</p>
+        <pre><code><span class="cm">// R3F scroll rig — camera flies the waypoints as you scroll</span>
+<span class="kw">const</span> WAYPOINTS = [
+  { z: <span class="st">-4</span>,  look: [<span class="st">0</span>,<span class="st">0</span>,<span class="st">0</span>] },   <span class="cm">// hero / core</span>
+  { z: <span class="st">-14</span>, look: [<span class="st">0</span>,<span class="st">0.5</span>,<span class="st">-10</span>] }, <span class="cm">// expertise</span>
+  { z: <span class="st">-26</span>, look: [<span class="st">2</span>,<span class="st">0</span>,<span class="st">-22</span>] },  <span class="cm">// projects</span>
+]
+
+<span class="kw">function</span> <span class="fn2">Rig</span>() {
+  <span class="kw">const</span> scroll = <span class="fn2">useScroll</span>()
+  <span class="fn2">useFrame</span>(({ camera }) =&gt; {
+    <span class="kw">const</span> p = <span class="fn2">pathAt</span>(scroll.offset)        <span class="cm">// interpolate waypoints</span>
+    camera.position.lerp(p.pos, <span class="st">0.08</span>)   <span class="cm">// smooth follow</span>
+    camera.lookAt(p.look)
+  })
+}</code></pre>
+
+        <h3>The Core, in a nutshell</h3>
+        <pre><code><span class="cm">// Living centerpiece — breathes, reacts to pointer, glows</span>
+<span class="kw">function</span> <span class="fn2">AgentCore</span>() {
+  <span class="kw">const</span> ref = <span class="fn2">useRef</span>()
+  <span class="fn2">useFrame</span>(({ clock, pointer }) =&gt; {
+    <span class="kw">const</span> t = clock.elapsedTime
+    ref.current.rotation.y = t * <span class="st">0.15</span>
+    ref.current.position.x = pointer.x * <span class="st">0.4</span>   <span class="cm">// cursor parallax</span>
+    ref.current.material.distort = <span class="st">0.3</span> + <span class="fn2">Math</span>.sin(t) * <span class="st">0.06</span>
+  })
+  <span class="kw">return</span> (
+    &lt;<span class="fn2">Icosahedron</span> ref={ref} args={[<span class="st">1.4</span>, <span class="st">6</span>]}&gt;
+      &lt;<span class="fn2">MeshDistortMaterial</span> color=<span class="st">"#8B5CF6"</span> emissive=<span class="st">"#22D3EE"</span>
+        roughness={<span class="st">0.15</span>} metalness={<span class="st">0.9</span>} speed={<span class="st">1.4</span>} /&gt;
+    &lt;/<span class="fn2">Icosahedron</span>&gt;
+  )
+}</code></pre>
+        <div class="callout"><p><strong>Restraint clause:</strong> the network is dense enough to feel alive but sparse enough to stay 60fps on a mid laptop. Cap particles, use instancing, and never put moving geometry <em>behind live text</em> at low contrast.</p></div>
+      </div>
+    </section>
+
+    <!-- 07 SECTIONS -->
+    <section id="sections">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">07</span> Section spec</div>
+        <h2>Section by section</h2>
+        <p>Each section keeps the "show, don't tell / results-first" rules. Content below is your real data — wire it straight in.</p>
+
+        <div class="cards c2">
+          <div class="card">
+            <span class="tag">01 · Hero</span>
+            <h4 style="margin-top:10px">Building Intelligent, Cloud-Native Systems</h4>
+            <p>Typewriter roles (Software Engineer → Agentic AI Engineer → Cloud Enthusiast → Mobile Dev). Live <span class="badge-sig"><span class="dot"></span>Open to internships</span> pill. Stat trio (10+ repos · 12+ certs · 2+ yrs). CTAs: <strong>Get in touch</strong> + <strong>Download résumé</strong>. Core + orbiting skills on the right.</p>
+          </div>
+          <div class="card">
+            <span class="tag">02 · Expertise</span>
+            <h4 style="margin-top:10px">Where I go deep</h4>
+            <p>Three tilt cards with proficiency meters: <strong>Agentic AI</strong> (92% — LangGraph, AutoGen, MCP, Claude API, RAG), <strong>Cloud</strong> (85% — Docker, K8s, CI/CD, Serverless), <strong>Finance &amp; Analytics</strong> (82% — ex-CFO, Power BI, DAX). Flagship badges on the first two.</p>
+          </div>
+          <div class="card">
+            <span class="tag">03 · Projects</span>
+            <h4 style="margin-top:10px">Featured, real, open-source</h4>
+            <p>Six: Smart Load Balancer · Employment ML Dashboard · CPU Scheduling Simulator · Flutter Expense Tracker · Power BI Employment Dashboard · this 3D Portfolio. Each: problem → approach → impact + tags + <strong>View Code</strong>. Constellation on hover.</p>
+          </div>
+          <div class="card">
+            <span class="tag">04 · Skills</span>
+            <h4 style="margin-top:10px">The full matrix</h4>
+            <p>Grouped: Languages (Python, Java, C++, Dart, JS) · Agentic (LangGraph, AutoGen, MCP, RAG) · Cloud (Docker, K8s, CI/CD, Linux) · Data (SQL, Power BI, DAX) · Frameworks (React, Flutter, Streamlit).</p>
+          </div>
+          <div class="card">
+            <span class="tag">05 · Experience &amp; Education</span>
+            <h4 style="margin-top:10px">Results-first timeline</h4>
+            <p>B.Tech CSE @ LPU. Leadership: <strong>ex-CFO — cut event spend ~20%</strong> across 10+ events. Phrase every entry as an outcome, not a duty.</p>
+          </div>
+          <div class="card">
+            <span class="tag">06 · Certs · Résumé · Contact</span>
+            <h4 style="margin-top:10px">Proof &amp; the close</h4>
+            <p>12+ certifications gallery → inline résumé preview + download → contact with email, GitHub (Krishnasinghal25), LinkedIn (krishnasinghal25). The Core "reaches out" to close the loop.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 TECH -->
+    <section id="tech">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">08</span> Tech architecture</div>
+        <h2>Built on what you already have</h2>
+        <p>Your stack is already correct — this plan extends it rather than replacing it. Keep React 19 + Vite + Tailwind v4; deepen the R3F layer and add a scroll rig + post-processing.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>App</td><td>React 19 + Vite 8</td><td>Already in place; fast HMR &amp; builds</td></tr>
+              <tr><td>3D</td><td>three.js + @react-three/fiber + drei</td><td>Declarative scene graph; you have it installed</td></tr>
+              <tr><td>Scroll rig</td><td>drei <code>ScrollControls</code> (or GSAP ScrollTrigger)</td><td>Maps scroll → camera path + content pinning</td></tr>
+              <tr><td>Post-FX</td><td>@react-three/postprocessing (Bloom, Vignette)</td><td>The neon glow; selective bloom protects text</td></tr>
+              <tr><td>UI motion</td><td>Framer Motion</td><td>Panel reveals, tilt cards — already in place</td></tr>
+              <tr><td>Styling</td><td>Tailwind v4 + tokens</td><td>Encode the palette above as CSS variables</td></tr>
+              <tr><td>Deploy</td><td>Netlify (existing netlify.toml)</td><td>CI/CD build → dist; already configured</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><p><strong>New dependency to add:</strong> <code>@react-three/postprocessing</code> for Bloom. Everything else (three, fiber, drei, framer-motion) is already in your <code>package.json</code>.</p></div>
+      </div>
+    </section>
+
+    <!-- 09 PERF -->
+    <section id="perf">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">09</span> Performance &amp; accessibility</div>
+        <h2>The part that signals seniority</h2>
+        <div class="two">
+          <div>
+            <h4>Performance budget</h4>
+            <ul class="clean">
+              <li>60fps target on a mid-tier laptop; ≥30fps floor on mobile</li>
+              <li>Cap particles (~2–3k), use <code>InstancedMesh</code>, merge geometry</li>
+              <li>Dynamic pixel ratio (<code>dpr={[1, 1.5]}</code>), pause render when tab hidden</li>
+              <li>Lazy-load 3D + code-split heavy scenes; keep first paint fast</li>
+              <li>Compress textures (KTX2 / basis), tree-shake, preconnect fonts</li>
+              <li>Lighthouse: aim 90+ performance despite the 3D</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Accessibility &amp; resilience</h4>
+            <ul class="clean">
+              <li><strong>WebGL fallback</strong> (you already have SafeCanvas): degrade to a styled static gradient — never a white screen</li>
+              <li><code>prefers-reduced-motion</code>: freeze Core, disable camera-fly, plain fades</li>
+              <li>All content readable in the DOM (not baked into canvas) for screen readers &amp; SEO</li>
+              <li>Visible keyboard focus; full keyboard nav; skip-to-content link</li>
+              <li>Text contrast ≥ 4.5:1 — never rely on glow over moving geometry</li>
+              <li>Mobile: simplify to a lighter scene or 3D-accent mode</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 ROADMAP -->
+    <section id="roadmap">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">10</span> Build roadmap</div>
+        <h2>From current site to the Agent Core</h2>
+
+        <div class="phase">
+          <div class="ph-top"><span class="ph-n">PHASE 01 — Foundation</span><span class="dur">~1–2 days</span></div>
+          <ul>
+            <li>Encode the palette + type tokens as CSS variables / Tailwind theme</li>
+            <li>Self-host fonts (Space Grotesk, Inter, JetBrains Mono) as woff2</li>
+            <li>Refactor content into data files (projects, expertise, skills already structured)</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <div class="ph-top"><span class="ph-n">PHASE 02 — The Core</span><span class="dur">~2–3 days</span></div>
+          <ul>
+            <li>Build the AgentCore mesh + distortion/Fresnel material</li>
+            <li>Add neural lattice (points + lines) with pulse shader</li>
+            <li>Cursor parallax + breathing; add selective Bloom</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <div class="ph-top"><span class="ph-n">PHASE 03 — The flight</span><span class="dur">~3–4 days</span></div>
+          <ul>
+            <li>Scroll rig: waypoints → camera path; pin content with Scroll html</li>
+            <li>Reflow existing sections onto the timeline (Hero → Contact)</li>
+            <li>Project constellations: instanced clusters, hover highlight, click-to-open panels</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <div class="ph-top"><span class="ph-n">PHASE 04 — Polish &amp; ship</span><span class="dur">~2–3 days</span></div>
+          <ul>
+            <li>Reduced-motion + WebGL fallback paths; mobile lite scene</li>
+            <li>Performance pass (dpr, instancing, lazy-load) → Lighthouse 90+</li>
+            <li>SEO/OG, preloader, keyboard nav, deploy to Netlify</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 CHECKLIST -->
+    <section id="checklist">
+      <div class="wrapc">
+        <div class="eyebrow"><span class="num">11</span> Content checklist</div>
+        <h2>Gather before build</h2>
+        <div class="two">
+          <div>
+            <h4>Have it ✓</h4>
+            <ul class="clean">
+              <li>Name, roles, thesis line, LPU education</li>
+              <li>Six projects with problem/impact + repos</li>
+              <li>Three expertise pillars + stacks + meters</li>
+              <li>Links: GitHub, LinkedIn, email · résumé PDF</li>
+              <li>Profile photo · stat counts (10+/12+/2+)</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Worth adding</h4>
+            <ul class="clean">
+              <li>1–2 <strong>metrics per project</strong> (accuracy, latency, users) — research says lead with results</li>
+              <li>One <strong>end-to-end agentic project</strong> write-up: data → agent → tools → deploy</li>
+              <li>Short "about" in your own voice (2 paragraphs)</li>
+              <li>A blog/writeup link — technical writing signals senior potential</li>
+              <li>Live demo links where a repo has one</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="eyebrow" style="color:var(--cyan)"><span class="num">REF</span> Sources</div>
+    <p class="src" style="margin-top:14px">
+      Research synthesized from:
+      <a href="https://colorlib.com/wp/developer-portfolios/">Colorlib — Best Developer Portfolios 2026</a> ·
+      <a href="https://portfoliostudio.dev/blog/best-developer-portfolio-examples/">Portfolio Studio — Best Developer Portfolio Examples</a> ·
+      <a href="https://mdx.so/blog/best-3d-websites-2026-examples">MDX — Best 3D Websites of 2026</a> ·
+      <a href="https://www.awwwards.com/websites/three-js/">Awwwards — Best three.js Websites</a> ·
+      <a href="https://www.creativedevjobs.com/blog/best-threejs-portfolio-examples-2025">CreativeDevJobs — Best three.js Portfolio Examples</a> ·
+      <a href="https://www.dataexpert.io/blog/ultimate-guide-ai-engineering-portfolios">DataExpert — Ultimate Guide to AI Engineering Portfolios</a> ·
+      <a href="https://fonzi.ai/blog/ai-engineer-portfolio">Fonzi — How to Build an AI Engineer Portfolio</a> ·
+      <a href="https://www.springboard.com/blog/data-science/machine-learning-portfolio/">Springboard — Build a Machine Learning Portfolio</a>.
+    </p>
+    <p class="src" style="margin-top:18px;color:var(--faint)">Design document for Krishna Singhal · The Agent Core · v1.0 · July 2026</p>
+  </div>
+</footer>
